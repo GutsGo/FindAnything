@@ -1,117 +1,169 @@
 # FindAnything
 
-一份个人站点索引：把自己做的九个站排成一张图版，一屏看全，点一下就走。
+一张图纸式的新标签页：时钟、天气、今日、收藏、资讯，一屏之内，不滚动。
+原来的索引字墙没有丢，收在 `wall.html`，从收藏面板右下角的「字墙 ↗」进。
 
-- 纯静态，无后端、无账号、无追踪
-- Vite + Vue 3 + pnpm，产物约 300 KB
-- 英文一律排衬线（Newsreader），中文不排衬线
-- 界面图标只用 Lucide，界面没有表情符号；每个站自己的头像（favicon）单独当「标记」用
-- 站点标记是本地 PNG，页面不向任何第三方要图
-- 双主题（默认深色），记住上次选择
-- 全键盘可用，深浅两套都过对比度检查
+- 纯静态，无后端、无账号、无追踪，数据全在本机
+- Vite + Vue 3 + pnpm；两个入口共用一份产物
+- 十二栏模数（末尾四栏略窄，右栏收在 30.5% 而不是三分之一），七个面板各带编号；刻度尺不是装饰，它就是那个网格
+- 收藏大屏 4×4、常规 3×3；格子数固定，多出来的翻卷
+- 所有跳转都在新标签页打开；删除一律二次确认
+- 双主题（跟随系统，可手动切），记住上次选择
+- 全键盘可用
 
-## 跑起来
+## 两种装法，一份产物
 
 ```bash
 pnpm install
-pnpm dev        # http://localhost:5173
-pnpm build      # 产物在 dist/
-pnpm preview
+pnpm build          # 产物在 dist/
 ```
 
-## 加一个站点
+**当网页用**：`dist/` 扔到任意静态托管，或者直接把 `index.html` 设成主页。
 
-只改一个文件：`src/data/sites.js`。
+**当扩展用**（能直读 RSS，不受跨域限制）：
 
-```js
-{
-  id: 'lilt',              // 唯一标识，也是 ?s=lilt 深链的键
-  code: 'LT',              // 图版上的两字代码
-  name: 'Lilt',            // 大字标题
-  cat: 'read',             // read | search | knowledge | tool
-  hue: 262,                // 图版色相，OKLCH 度数 0–360
-  url: 'https://…',
-  icon: 'BookOpenText',    // Lucide 组件名，见 src/components/icons.js
-  mark: 'marks/lilt.png',  // 站点自己的 favicon（可选），放 public/marks/
-  note: '一句话说明，写清它是干什么的',
-  tag: '阅读 · 查词 · 复习', // 图版上的细分标签
-}
-```
+1. 打开 `chrome://extensions`
+2. 右上角开「开发者模式」
+3. 「加载已解压的扩展程序」→ 选 `dist/`
+4. 新开的标签页就是它了
 
-`mark` 一栏可以省：没有它，图版左上角就用 `icon` 的 Lucide 字形顶上，不会留下空框。
+`public/manifest.json` 里 `chrome_url_overrides.newtab` 指向 `index.html`，
+`public/background.js` 是代取 RSS 的 service worker，两个文件构建时一起进 `dist/`。
+没配图标是有意的：不给工具栏留按钮，它只在新标签页出现。
 
-分类改 `categories` 数组即可，图例和筛选会自动跟着变，计数从数据里算，不用手写。
-新增分类颜色不满意就调 `hue`：色块、行首色标、选中行的画线都从这一个数派生。
+## 七个面板
 
-## 站点标记（favicon）
+| 号 | 面板 | 干什么 | 增删改 |
+| --- | --- | --- | --- |
+| 01 | 时钟 | 本地时间、第几周、下一件待办 | — |
+| 02 | 天气 | 当天读数 + 七天柱状（共用一个基线，今天朱红） | 点城市名改城市，`◎` 定位 |
+| 03 | 今日 | 日期 + 待办，一条没有时给空态卡 | `N` 新增，点方框勾掉，双击改名 |
+| 04 | 搜索 | 像地址就直接去，否则交给引擎 | `Tab` 换引擎 |
+| 05 | 收藏 | 大屏 4×4、常规 3×3，翻卷不滚动 | `+` 弹窗加一条（带类别），`↓` 导入书签 HTML |
+| 06 | 资讯 | 一列竖排，从上往下扫 | 右上角刷新 |
+| 07 | 本周 | 七天横排，有安排的日子打红点 | 跟着待办日期走 |
 
-图版左上角那块反白的小方块是站点自己的图标，不是画出来的。七个站各存了一张 64px PNG 在 `public/marks/`，随构建一起发布，首屏不额外请求任何第三方。
-
-要重新抓一遍（站点换图标时才需要）：
-
-```bash
-./scripts/fetch-marks.sh            # 只刷 sites.js 里已经声明了 mark 的
-./scripts/fetch-marks.sh pixseek    # 点名一个新条目，把标记建起来
-```
-
-脚本按「页面声明的 icon → /favicon.svg → .png → .ico → apple-touch-icon」的顺序试，用 `sips` 统一成 64px PNG。中国大陆网络下 `*.workers.dev` 与 google 的图标服务都不通，那两个站的图是从本地项目源码里取的 `public/favicon.*`。
-
-两条人工判断，脚本替不了：
-
-- **图标里带字就别直接用**。Factopia 的标识带一行站名，缩到 22px 只剩一团糊，所以裁掉了下面三分之一，只留树。
-- **只挂框架默认图标就别挂**。Knowledge Play 和 GrowthOS 的 favicon 至今还是 Next.js 的默认三角，贴上去等于在图版上打一个别人的广告，于是这两个保留 Lucide（`Layers` / `Sprout`），字形直接印在色块上，不留反白方框。数据里那两处注释写明了原因。
+本周条的数据来自待办的日期，不编假日程：那天没有待办，就是一条干净的横线。
 
 ## 键盘
 
 | 键 | 动作 |
 | --- | --- |
-| `/` 或 `⌘K` | 聚焦检索 |
-| `↑` `↓` | 在上一条 / 下一条之间移动 |
-| `Enter` | 打开当前条目（新标签页） |
-| `Esc` | 清空检索与筛选 |
+| `1`–`9` | 打开当前卷的第 N 个收藏（16 格时 `0` 是第十个） |
+| `[` `]` | 上一卷 / 下一卷 |
+| `/` 或 `⌘K` | 跳到搜索框 |
+| `N` | 记一条待办 |
+| `A` | 加一条收藏（弹窗，可设类别） |
+| `T` | 明暗切换 |
+| `?` | 键位表（也可以直接开 `index.html#keys`）|
+| `Esc` | 关浮层 / 离开输入框 |
 
-深链：`?s=geolab` 直接把某一条置为当前图版，方便收藏或分享。
+## 收藏：格子数是固定的，卷数不是
+
+一屏的格子数由窗口决定：宽 ≥ 1360 且高 ≥ 820 给 16 格（4×4），否则 9 格（3×3）。
+多出来的条目不会把格子挤小，也不会让页面滚动，而是翻到第二卷：
+数字键永远对应当前这一卷，收藏再多也不会把肌肉记忆弄丢。
+
+加一条走弹窗：名字、网址、类别三行。类别可以点已有标签，也可以直接敲一个新的；
+不选就按域名猜。删除要过一道确认——先问，再删，删完还能撤。
+
+导入走浏览器导出的书签 HTML（Chrome：书签管理器 → 右上角 ⋮ → 导出书签）：
+
+- 每个文件夹变成一卷；单卷超过九条自动续卷（页眉显示 `技术 2/3`）
+- 没有归到文件夹的条目进「未分类」
+- 同一个 URL 只收一次，反复导入同一份文件不会翻倍
+- `javascript:`、`chrome://` 这类假链接直接丢掉
+
+解析器在 `src/newtab/lib/parseBookmarks.js`，`scripts/parse-test.html` 是它的实测页
+（`pnpm dev` 后开 `/scripts/parse-test.html`，八项断言全绿才算过）。
+
+## 天气与资讯：为什么两种形态能力不同
+
+天气走 Open-Meteo，免 key、带 CORS，两种形态都能直接取。定位只在点 `◎` 时才请求权限——
+新标签页每开一次就弹权限，是最快让人卸掉一个扩展的办法。
+
+资讯不一样，这是「双出口」唯一不对等的地方：
+
+- **扩展形态**：`background.js` 代取 RSS。域名写在 `host_permissions` 里，
+  请求从 service worker 发出，跨域这件事根本不发生。
+- **网页形态**：RSS 基本都不带 CORS 头，页面里 fetch 会被拦，只能退到带 CORS 的
+  兜底源（HN 的 Algolia 接口）。面板页眉会写明当前是 `RSS` 还是「网页模式 · 兜底源」，
+  免得让人以为是自己的源挂了。
+
+换源改 `src/data/feeds.js`；新域名记得同步加进 `public/manifest.json` 的 `host_permissions`，
+否则扩展也拿不到。
+
+## 数据存在哪
+
+全部在 `localStorage`，键名统一 `fa.` 前缀：
+
+| 键 | 内容 |
+| --- | --- |
+| `fa.todos.v1` | 待办 |
+| `fa.bookmarks.v1` / `.cursor.v1` | 收藏分卷 / 当前卷 |
+| `fa.weather.v1` | 城市坐标与上次读数（20 分钟缓存）|
+| `fa.feed.v1` | 上次抓到的资讯（15 分钟缓存）|
+| `fa.theme` / `fa.engine` | 主题 / 搜索引擎 |
+
+为什么不用 `chrome.storage`：它是异步的，等一个 `await` 回来再画，新标签页会先闪一下空壳。
+`localStorage` 是同步的，首帧就是终态。代价是清缓存会丢。
+
+## 结构
+
+```
+index.html              新标签页（扩展的 newtab 指向它）
+wall.html               索引字墙（原来的页面）
+src/
+  entries/              两个入口，各自挂一个 App
+  newtab/
+    NewTab.vue          骨架：12 栏网格、键盘、页脚
+    newtab.css          面板样式（全部取自 base.css 的 token）
+    components/         七个面板 + Panel 外壳 + 键位表
+    lib/                todos / bookmarks / weather / feed / settings / 解析器
+  data/sites.js         站点数据（收藏第一卷的种子）
+  data/feeds.js         资讯源
+  App.vue               字墙页
+  styles/base.css       设计令牌（两套主题）与基础排版
+public/
+  manifest.json         MV3 清单
+  background.js         代取 RSS 的 service worker
+  marks/                站点标记（64px PNG）
+scripts/fetch-marks.sh  重新抓 favicon
+PRODUCT.md              产品事实
+DESIGN.md               设计系统与令牌
+design-demos/           方向稿与截图（决策记录见 directions-newtab.md）
+```
+
+## 加一个站点
+
+只改 `src/data/sites.js`。新装的话它会进收藏第一卷；已经有本地收藏了，
+页内 `+` 加一条更快，不用重新构建。
+
+```js
+{
+  id: 'lilt',              // 唯一标识
+  code: 'LT',              // 图版上的两字代码
+  name: 'Lilt',            // 大字标题
+  cat: 'read',             // read | search | knowledge | tool
+  hue: 262,                // OKLCH 色相 0–360
+  url: 'https://…',
+  note: '一句话说明，写清它是干什么的',
+  tag: '阅读 · 查词 · 复习',
+}
+```
 
 ## 部署
 
-`pnpm build` 之后把 `dist/` 丢到任意静态托管即可。Cloudflare Pages 推荐配置：
+`pnpm build` 之后把 `dist/` 丢到任意静态托管即可。Cloudflare Pages：
 
 - Build command: `pnpm build`
 - Output directory: `dist`
 - 环境变量：`NODE_VERSION=22`
 
-`vite.config.js` 里 `base: './'`，放在子路径（例如 `example.com/index/`）下也能直接跑。
-
-## 为什么把站点写在代码里
-
-九个条目、一年改两三次，数据文件是最省事的方案：类型清晰、随构建一起发布、不会被接口拖慢首屏，也不需要为它维护一个数据库。
-
-真要「不重新构建就能改」，再上这两条路之一，都不必动前端结构：
-
-1. **一个 JSON 文件**：把 `sites` 移到 `public/sites.json`，运行时 `fetch` 一次，改了文件重新上传即可（仍然是一次发布，但不用跑构建）。
-2. **Cloudflare KV / D1**：加一个只读的 `/api/sites` Worker，前端换成 `fetch`，就能在任意设备上改列表。代价是多一个后端要维护。
-
-## 结构
-
-```
-src/
-  data/sites.js        站点数据（唯一需要日常改的文件）
-  components/
-    Masthead.vue       标题、导语、分类图例（图例即筛选）
-    ControlBar.vue     检索框、计数、主题开关
-    SiteIndex.vue      索引行：色标、编号、名称、说明、分类
-    PlatePanel.vue     图版：色块、名称、说明、打开 / 复制
-    icons.js           Lucide 图标映射
-public/marks/          七张站点标记（64px PNG）
-scripts/fetch-marks.sh  重新抓 favicon
-  styles/base.css      设计令牌（两套主题）与基础排版
-  App.vue              状态：检索、筛选、当前条目、键盘、已到访
-PRODUCT.md             产品事实
-DESIGN.md              设计系统与令牌
-```
+`vite.config.js` 里 `base: './'`，放子路径或 `chrome-extension://` 下都能直接跑。
 
 ## 一点说明
 
-- 每个条目「已到访」会在本机记一笔（localStorage `fa.visited`），编号上划一道线，不上传。
-- 站点说明是按各站的实际内容写的，不是营销文案；改一行就能换成你自己的说法。
-- 无外部字体请求：Archivo、Newsreader、Geist Mono 随构建打包，中文走系统字体（PingFang / 微软雅黑）。
+- 索引字墙里每个条目「已到访」会在本机记一笔，编号上划一道线，不上传。
+- 无外部字体请求：Archivo、Newsreader、Geist Mono 随构建打包，中文走系统字体。
+- 没有圆角、没有毛玻璃、没有卡片阴影。这套墨纸加发丝线的系统一旦沾上那些，第二天就变成别的软件。
