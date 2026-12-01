@@ -2,7 +2,7 @@ import { createApp } from 'vue'
 import '@fontsource-variable/archivo'
 import '@fontsource-variable/geist-mono'
 import '@fontsource-variable/newsreader'
-import './styles/base.css'
-import App from './App.vue'
+import '../styles/base.css'
+import App from '../App.vue'
 
 createApp(App).mount('#app')

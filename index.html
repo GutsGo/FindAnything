@@ -1,24 +1,29 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="light">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>FindAnything — 个人索引</title>
-    <meta
-      name="description"
-      content="九处自己造的地方：读的、搜的、记的、练的。一处索引，点到就走。"
-    />
+    <title>FindAnything</title>
+    <meta name="description" content="一张图纸：时钟、天气、今日、收藏、资讯。开新标签页就是为了少走两步。" />
     <meta name="theme-color" content="#f6f5f2" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
-    <script>
-      try {
-        const saved = localStorage.getItem('fa.theme')
-        if (saved === 'light' || saved === 'dark') document.documentElement.dataset.theme = saved
-      } catch (e) {}
-    </script>
+    <style>
+      /* 首帧底色先按系统偏好铺好，别等 JS。
+         主题的其余部分由 src/newtab/lib/boot.js 在挂载前写进 dataset.theme。
+         这里只放样式不放脚本：MV3 扩展页的 CSP 会拦行内 <script>。 */
+      html {
+        background: #141614;
+      }
+      @media (prefers-color-scheme: light) {
+        html:not([data-theme]),
+        html:not([data-theme]) body {
+          background: #f6f5f2;
+        }
+      }
+    </style>
   </head>
-  <body>
+  <body class="surface-newtab">
     <div id="app"></div>
-    <script type="module" src="/src/main.js"></script>
+    <script type="module" src="/src/entries/newtab.js"></script>
   </body>
 </html>
