@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FindAnything — 方向一 · 版面</title>
+<style>
+@font-face{font-family:"Archivo";src:url("../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2-variations");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+@font-face{font-family:"Newsreader";src:url("../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2") format("woff2-variations");font-weight:200 800;font-display:block}
+@font-face{font-family:"GeistMono";src:url("../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2-variations");font-weight:100 900;font-display:block}
+
+:root{
+  --paper: oklch(96.6% 0.003 92);
+  --ink: oklch(23% 0.011 110);
+  --ink-2: oklch(40% 0.011 110);
+  --ink-3: oklch(49% 0.01 110);
+  --line: color-mix(in oklab, var(--ink) 17%, transparent);
+  --line-2: color-mix(in oklab, var(--ink) 9%, transparent);
+  --red: oklch(55.5% 0.168 38);
+  --sans:"Archivo","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,"Songti SC",serif;
+  --mono:"GeistMono",ui-monospace,"SF Mono",monospace;
+  --ease: cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:var(--sans); -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+::selection{background:var(--ink);color:var(--paper)}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+.sheet{
+  height:100vh; display:grid;
+  grid-template-rows:auto auto auto minmax(0,1fr);
+  padding:0 clamp(22px,3vw,46px);
+}
+
+/* ——— 报头 ——— */
+.mast{
+  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center; gap:24px;
+  padding:16px 0 12px;
+}
+.mast__l{display:flex;align-items:baseline;gap:1px;font-weight:800;font-size:13px;letter-spacing:.18em;text-transform:uppercase;line-height:1}
+.mast__l i{font-style:normal;color:var(--ink-3);margin-left:.4em}
+.mast__c{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--ink-3);text-transform:uppercase;white-space:nowrap}
+.mast__r{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.mast__r .deg{font-family:var(--serif);font-size:22px;font-weight:500;letter-spacing:-.02em;line-height:1}
+.mast__r .where{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--ink-3);text-transform:uppercase}
+.mast__r .where b{color:var(--ink-2);font-weight:400}
+
+/* 报纸的双线：3px 粗 + 1px 细 */
+.rule-double{border-top:3px solid var(--ink);position:relative}
+.rule-double::after{content:"";position:absolute;left:0;right:0;top:5px;border-top:1px solid var(--ink)}
+
+/* ——— 巨钟 ——— */
+.clock{
+  display:grid; grid-template-columns:minmax(0,1fr) minmax(190px,236px);
+  align-items:end; gap:clamp(24px,4vw,64px);
+  padding:clamp(18px,3.2vh,34px) 0 clamp(14px,2.4vh,26px);
+  border-bottom:1px solid var(--line);
+}
+.time{
+  display:flex; align-items:baseline; gap:.02em;
+  font-family:var(--serif); font-weight:500;
+  font-size:clamp(88px,13.4vw,196px); line-height:.76;
+  letter-spacing:-.045em; font-variant-numeric:tabular-nums;
+  margin-left:-.052em;
+}
+.time .colon{font-size:.62em;transform:translateY(-.04em);color:var(--ink-3);margin:0 .015em}
+.time .sec{font-size:.28em;color:var(--ink-3);letter-spacing:0;margin-left:.08em;font-variant-numeric:tabular-nums}
+.clock__side{padding-bottom:.6em}
+.clock__side .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3)}
+.clock__side .v{font-family:var(--serif);font-size:clamp(20px,2.1vw,27px);line-height:1.14;letter-spacing:-.02em;margin-top:6px}
+.clock__side .v em{font-style:normal;color:var(--red)}
+.clock__side .n{margin-top:8px;font-size:12.5px;line-height:1.6;color:var(--ink-2);max-width:30ch}
+.clock__side .n b{font-family:var(--mono);font-weight:400;font-size:11.5px;color:var(--ink-3)}
+
+/* ——— 三栏 ——— */
+.cols{
+  display:grid; grid-template-columns:minmax(210px,252px) minmax(0,1fr) minmax(268px,326px);
+  min-height:0;
+}
+.col{min-height:0;display:flex;flex-direction:column;padding-top:clamp(12px,2vh,20px)}
+.col--l{padding-right:clamp(16px,1.6vw,26px)}
+.col--c{border-left:1px solid var(--line);border-right:1px solid var(--line);padding:clamp(12px,2vh,20px) clamp(18px,2vw,32px) 0}
+.col--r{padding-left:clamp(16px,1.6vw,26px)}
+
+.cap{
+  display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;
+  color:var(--ink-3);padding-bottom:7px;border-bottom:1px solid var(--ink);margin-bottom:2px;
+}
+.cap em{font-style:normal;font-variant-numeric:tabular-nums}
+
+/* 待办 */
+.tasks{list-style:none;flex:0 0 auto}
+.tasks li{
+  display:grid;grid-template-columns:13px minmax(0,1fr) auto;align-items:start;gap:9px;
+  padding:9px 0;border-bottom:1px solid var(--line-2);font-size:13px;line-height:1.45;
+}
+.tasks .box{width:11px;height:11px;border:1px solid var(--ink-2);margin-top:3px;position:relative;flex:0 0 auto}
+.tasks li.done .box::after{
+  content:"";position:absolute;left:1px;top:1px;width:7px;height:7px;background:var(--ink);
+}
+.tasks li.done .tx{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px;text-underline-offset:2px;text-decoration-color:var(--line)}
+.tasks .tm{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--ink-3);padding-top:2px;font-variant-numeric:tabular-nums}
+.tasks .tm.hot{color:var(--red)}
+
+/* 日历 */
+.cal{padding-top:18px;flex:0 0 auto}
+.cal__grid{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:22px;gap:1px;margin-top:8px}
+.cal__grid span{
+  display:grid;place-items:center;min-height:0;padding:3px 0 7px;
+  font-family:var(--mono);font-size:11px;color:var(--ink-2);
+  font-variant-numeric:tabular-nums;position:relative;
+}
+.cal__grid span.wd{color:var(--ink-3);font-size:9.5px;letter-spacing:.06em;padding-bottom:4px;align-self:end}
+.cal__grid span.out{color:color-mix(in oklab,var(--ink) 24%,transparent)}
+.cal__grid span.today{background:var(--ink);color:var(--paper);font-weight:500}
+.cal__grid span.has::after{
+  content:"";position:absolute;bottom:1px;width:3px;height:3px;background:var(--red);border-radius:50%;
+}
+.cal__grid span.today.has::after{background:var(--paper)}
+.cal__note{margin-top:10px;font-size:11.5px;line-height:1.6;color:var(--ink-3)}
+.week{margin-top:auto;padding-top:18px}
+.up{list-style:none}
+.up li{display:grid;grid-template-columns:16px minmax(0,1fr) auto;align-items:baseline;gap:8px;padding:7px 0;border-bottom:1px solid var(--line-2);font-size:12.5px;line-height:1.35}
+.up .d{font-family:var(--mono);font-size:10px;color:var(--ink-3)}
+.up .h{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--ink-3);font-variant-numeric:tabular-nums}
+
+/* 搜索 */
+.search{
+  display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--ink);padding-bottom:8px;
+}
+.search input{
+  flex:1;min-width:0;background:none;border:0;outline:none;
+  font-family:var(--serif);font-size:clamp(17px,1.55vw,20px);letter-spacing:-.01em;color:var(--ink);
+}
+.search input::placeholder{color:var(--ink-3)}
+.search .eng{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--ink-3);text-transform:uppercase;white-space:nowrap}
+.search .eng b{color:var(--ink-2);font-weight:400}
+
+/* 收藏字墙 */
+.wall{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:clamp(10px,1.6vh,16px)}
+.wall__hd{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-bottom:2px}
+.wall__list{flex:1;min-height:0;display:flex;flex-direction:column}
+.row{
+  flex:1 1 0;min-height:0;
+  display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:14px;
+  border-bottom:1px solid var(--line-2);position:relative;padding:0 6px;
+  transition:background-color 160ms var(--ease),color 160ms var(--ease);
+}
+.row:last-child{border-bottom:0}
+.row .no{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--ink-3)}
+.row .nm{
+  font-family:var(--serif);font-size:clamp(19px,2.15vw,30px);font-weight:500;
+  letter-spacing:-.028em;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.row .mt{font-family:var(--mono);font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);white-space:nowrap}
+.row:hover,.row.on{background:var(--ink);color:var(--paper)}
+.row:hover .no,.row.on .no{color:color-mix(in oklab,var(--paper) 62%,transparent)}
+.row:hover .mt,.row.on .mt{color:color-mix(in oklab,var(--paper) 58%,transparent)}
+.row::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--red);
+  transform:scaleY(0);transform-origin:center;transition:transform 260ms var(--ease);
+}
+.row.on::before{transform:scaleY(1)}
+
+/* 资讯 */
+.feed{list-style:none;flex:1;min-height:0;overflow:hidden}
+.feed li{
+  padding:10px 0;border-bottom:1px solid var(--line-2);
+  display:grid;grid-template-columns:20px minmax(0,1fr);gap:10px;
+}
+.feed .idx{font-family:var(--mono);font-size:9.5px;color:var(--ink-3);padding-top:3px;font-variant-numeric:tabular-nums}
+.feed .ti{font-size:13.5px;line-height:1.42;letter-spacing:-.005em}
+.feed .so{margin-top:3px;font-family:var(--mono);font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--ink-3)}
+.feed li:hover .ti{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.feed li:last-child{border-bottom:0}
+
+/* 页脚 */
+.foot{
+  grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;
+  padding:10px 0 12px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+}
+.foot span{white-space:nowrap}
+.foot b{font-weight:400;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<main class="sheet">
+  <header class="mast">
+    <div class="mast__l"><span>Find</span><i>Anything</i></div>
+    <div class="mast__c">2026 年 12 月 1 日 · 星期二 · 第 49 周</div>
+    <div class="mast__r">
+      <span class="deg">11°</span>
+      <span class="where"><b>杭州</b> · 多云</span>
+    </div>
+  </header>
+  <div class="rule-double"></div>
+
+  <section class="clock">
+    <div class="time">
+      <span id="hh">17</span><span class="colon">:</span><span id="mm">50</span>
+    </div>
+    <div class="clock__side">
+      <p class="k">距下一个日程</p>
+      <p class="v">1 小时 <em>10</em> 分</p>
+      <p class="n"><b>19:00</b> 和周舟过一遍 PanSou 的检索质量，重点看那七十个源的超时分布。</p>
+    </div>
+  </section>
+
+  <div class="cols">
+    <!-- 左栏 -->
+    <aside class="col col--l">
+      <div class="cap"><span>今日待办</span><em>03 / 04</em></div>
+      <ul class="tasks">
+        <li class="done"><i class="box"></i><span class="tx">把失效检测挪到 worker</span><span class="tm">09:20</span></li>
+        <li><i class="box"></i><span class="tx">Lilt 复习队列补三条单测</span><span class="tm hot">今天</span></li>
+        <li><i class="box"></i><span class="tx">回 V8 那篇的读者邮件</span><span class="tm">周四</span></li>
+        <li><i class="box"></i><span class="tx">给 Codebook 换掉默认 favicon</span><span class="tm">本周</span></li>
+      </ul>
+
+      <div class="cal">
+        <div class="cap"><span>十二月</span><em>2026</em></div>
+        <div class="cal__grid">
+          <span class="wd">一</span><span class="wd">二</span><span class="wd">三</span><span class="wd">四</span><span class="wd">五</span><span class="wd">六</span><span class="wd">日</span>
+          <span class="out">30</span>
+          <span class="today has">1</span><span>2</span><span class="has">3</span><span>4</span><span>5</span><span>6</span>
+          <span>7</span><span>8</span><span>9</span><span class="has">10</span><span>11</span><span>12</span><span>13</span>
+          <span>14</span><span>15</span><span class="has">16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+          <span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+          <span>28</span><span>29</span><span>30</span><span>31</span>
+        </div>
+        <p class="cal__note">本月 3 个交付日、1 次复诊。</p>
+      </div>
+
+      <div class="week">
+        <div class="cap"><span>本周</span><em>03</em></div>
+        <ul class="up">
+          <li><span class="d">三</span><span class="t">交付 PanSou 检索质量周报</span><span class="h">10:00</span></li>
+          <li><span class="d">四</span><span class="t">复诊</span><span class="h">09:30</span></li>
+          <li><span class="d">六</span><span class="t">给 Factopia 补两个新题库</span><span class="h">—</span></li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- 中栏 -->
+    <section class="col col--c">
+      <label class="search">
+        <input placeholder="搜点什么，或者直接敲地址" />
+        <span class="eng"><b>⌘K</b> 引擎</span>
+      </label>
+
+      <div class="wall">
+        <div class="wall__hd"><span>收藏 · 站点</span><span>12</span></div>
+        <div class="wall__list">
+          <a class="row on" href="#"><span class="no">01</span><span class="nm">Lilt</span><span class="mt">阅读</span></a>
+          <a class="row" href="#"><span class="no">02</span><span class="nm">PanSou</span><span class="mt">检索</span></a>
+          <a class="row" href="#"><span class="no">03</span><span class="nm">GeoLab</span><span class="mt">工具</span></a>
+          <a class="row" href="#"><span class="no">04</span><span class="nm">GrowthOS</span><span class="mt">知识</span></a>
+          <a class="row" href="#"><span class="no">05</span><span class="nm">Knowledge Play</span><span class="mt">知识</span></a>
+          <a class="row" href="#"><span class="no">06</span><span class="nm">Codebook</span><span class="mt">知识</span></a>
+          <a class="row" href="#"><span class="no">07</span><span class="nm">Factopia</span><span class="mt">知识</span></a>
+          <a class="row" href="#"><span class="no">08</span><span class="nm">PixSeek</span><span class="mt">检索</span></a>
+          <a class="row" href="#"><span class="no">09</span><span class="nm">ToBE</span><span class="mt">工具</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右栏 -->
+    <aside class="col col--r">
+      <div class="cap"><span>资讯</span><em>07:40 更新</em></div>
+      <ul class="feed">
+        <li><span class="idx">01</span><div><p class="ti">Show HN: 我把 RSS 阅读器做成了浏览器新标签页</p><p class="so">Hacker News · 2 小时前</p></div></li>
+        <li><span class="idx">02</span><div><p class="ti">自建服务的备份策略：3-2-1 之外还差一层</p><p class="so">少数派 · 4 小时前</p></div></li>
+        <li><span class="idx">03</span><div><p class="ti">容器查询正在悄悄赢下响应式布局</p><p class="so">CSS-Tricks · 6 小时前</p></div></li>
+        <li><span class="idx">04</span><div><p class="ti">一个人维护七个站点，我最后留下了哪些工具</p><p class="so">V2EX · 8 小时前</p></div></li>
+        <li><span class="idx">05</span><div><p class="ti">为什么你的 PWA 装到桌面之后像个网页</p><p class="so">36 氪 · 昨天</p></div></li>
+        <li><span class="idx">06</span><div><p class="ti">一个人写的 RSS 聚合器，撑住了每天两万次请求</p><p class="so">InfoQ · 昨天</p></div></li>
+        <li><span class="idx">07</span><div><p class="ti">把浏览器当作操作系统：新标签页的十年</p><p class="so">The Verge · 前天</p></div></li>
+      </ul>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <span><b>1–9</b> 打开 · <b>/</b> 检索 · <b>N</b> 新待办 · <b>?</b> 全部键位</span>
+    <span>本地存储 · 无账号 · 不联网同步</span>
+  </footer>
+</main>
+
+<script>
+const p = (n) => String(n).padStart(2, '0')
+function tick(){
+  const d = new Date()
+  document.getElementById('hh').textContent = p(d.getHours())
+  document.getElementById('mm').textContent = p(d.getMinutes())
+}
+tick(); setInterval(tick, 1000)
+</script>
+</body>
+</html>

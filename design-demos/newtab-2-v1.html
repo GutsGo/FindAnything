@@ -1,0 +1,339 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FindAnything — 方向二 · 格栅</title>
+<style>
+@font-face{font-family:"Archivo";src:url("../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2-variations");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+@font-face{font-family:"Newsreader";src:url("../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2") format("woff2-variations");font-weight:200 800;font-display:block}
+@font-face{font-family:"GeistMono";src:url("../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2-variations");font-weight:100 900;font-display:block}
+
+:root{
+  --paper: oklch(97.2% 0.002 92);
+  --ink: oklch(21.5% 0.010 110);
+  --ink-2: oklch(38% 0.010 110);
+  --ink-3: oklch(47% 0.009 110);
+  --line: color-mix(in oklab, var(--ink) 16%, transparent);
+  --line-2: color-mix(in oklab, var(--ink) 8%, transparent);
+  --red: oklch(55.5% 0.168 38);
+  --sans:"Archivo","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,"Songti SC",serif;
+  --mono:"GeistMono",ui-monospace,"SF Mono",monospace;
+  --ease: cubic-bezier(.16,1,.3,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* ——— 图纸外框 ——— */
+.dwg{
+  height:100vh;display:grid;
+  grid-template-columns:18px minmax(0,1fr);
+  grid-template-rows:26px minmax(0,1fr) 22px;
+  background:var(--paper);
+}
+.dwg__corner{grid-column:1;grid-row:1;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+
+/* 上刻度：就是 12 个栏宽 */
+.rx{
+  grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));
+  border-bottom:1px solid var(--ink);
+}
+.rx span{
+  border-left:1px solid var(--line-2);
+  display:flex;align-items:flex-end;padding:0 0 3px 4px;
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.08em;color:var(--ink-3);
+  background-image:repeating-linear-gradient(to right, var(--line-2) 0 1px, transparent 1px 8px);
+  background-size:100% 4px;background-position:bottom left;background-repeat:repeat-x;
+}
+.rx span:first-child{border-left:0}
+
+/* 左刻度 */
+.ry{
+  grid-column:1;grid-row:2;
+  background-image:repeating-linear-gradient(to bottom, var(--line-2) 0 1px, transparent 1px 9px);
+  border-right:1px solid var(--line);
+}
+
+/* ——— 面板格栅 ——— */
+.grid{
+  grid-column:2;grid-row:2;min-height:0;
+  display:grid;
+  grid-template-columns:repeat(12,minmax(0,1fr));
+  grid-template-rows:clamp(150px,22vh,204px) 62px minmax(0,1fr) clamp(150px,23vh,214px);
+  border-right:1px solid var(--line);
+}
+.p{
+  min-width:0;min-height:0;position:relative;
+  border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.p:nth-child(3n){}
+.hd{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:6px 10px 5px;flex:0 0 auto;
+  font-family:var(--mono);font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);
+  border-bottom:1px solid var(--line-2);
+}
+.hd b{font-weight:500;color:var(--ink-2)}
+.hd em{font-style:normal;font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.bd{flex:1;min-height:0;padding:10px;display:flex;flex-direction:column;position:relative}
+
+/* 01 钟 */
+.p-clock{grid-column:span 6}
+.p-clock .bd{justify-content:center;padding:0 14px}
+.t{
+  font-family:var(--serif);font-weight:500;line-height:.78;letter-spacing:-.045em;
+  font-size:clamp(64px,8.6vw,124px);font-variant-numeric:tabular-nums;
+  display:flex;align-items:baseline;margin-left:-.05em;
+}
+.t .c{font-size:.55em;color:var(--ink-3);margin:0 .01em;transform:translateY(-.04em)}
+.t .s{font-size:.26em;color:var(--ink-3);margin-left:.1em;letter-spacing:0}
+.t .s i{font-style:normal;color:var(--red)}
+.tm{display:flex;align-items:baseline;gap:14px;margin-top:10px;font-family:var(--mono);font-size:9.5px;letter-spacing:.07em;color:var(--ink-3)}
+.tm b{font-weight:400;color:var(--ink-2)}
+
+/* 02 天气 */
+.p-wx{grid-column:span 3}
+.p-wx .bd{padding:8px 12px 10px}
+.wx__top{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.wx__n{font-family:var(--serif);font-size:clamp(30px,3.3vw,42px);font-weight:500;letter-spacing:-.035em;line-height:1}
+.wx__n sup{font-size:.4em;vertical-align:super;letter-spacing:0;color:var(--ink-2)}
+.wx__c{font-size:10.5px;line-height:1.5;color:var(--ink-3);text-align:right;font-family:var(--mono);letter-spacing:.06em}
+.wx__line{margin-top:auto;width:100%;height:44px;padding-top:8px;overflow:visible}
+.wx__line polyline{fill:none;stroke:var(--ink);stroke-width:1;stroke-linejoin:miter;vector-effect:non-scaling-stroke}
+.wx__line circle{fill:var(--red)}
+.wx__line line{stroke:var(--line);stroke-width:1;vector-effect:non-scaling-stroke}
+.wx__legend{display:flex;gap:5px;margin-top:4px}
+.wx__legend span{flex:1;text-align:center;font-family:var(--mono);font-size:8px;color:var(--ink-3)}
+.wx__kv{display:flex;gap:12px;margin-top:6px;font-family:var(--mono);font-size:9px;letter-spacing:.05em;color:var(--ink-3)}
+.wx__kv b{color:var(--ink-2);font-weight:400}
+
+/* 03 日历 */
+.p-cal{grid-column:span 3}
+.p-cal .bd{padding:8px 10px}
+.cg{display:grid;grid-template-columns:repeat(7,1fr);grid-auto-rows:1fr;gap:1px;flex:1;min-height:0}
+.cg span{
+  display:grid;place-items:center;min-height:0;
+  font-family:var(--mono);font-size:9.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;position:relative;
+}
+.cg span.w{color:var(--ink-3);font-size:8px;letter-spacing:.04em;padding-bottom:3px;align-self:end}
+.cg span.o{color:color-mix(in oklab,var(--ink) 22%,transparent)}
+.cg span.td{background:var(--ink);color:var(--paper)}
+.cg span.h::after{content:"";position:absolute;bottom:2px;width:2px;height:2px;background:var(--red)}
+.cg span.td.h::after{background:var(--paper)}
+
+/* 04 搜索 */
+.p-search{grid-column:span 12;border-bottom:1px solid var(--ink)}
+.p-search .bd{flex-direction:row;align-items:center;gap:16px;padding:0 14px}
+.p-search input{
+  flex:1;min-width:0;border:0;outline:none;background:none;
+  font-family:var(--serif);font-size:clamp(16px,1.5vw,20px);letter-spacing:-.01em;color:var(--ink);
+}
+.p-search input::placeholder{color:var(--ink-3)}
+.p-search .tag{
+  font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);
+  border:1px solid var(--line);padding:3px 7px;white-space:nowrap;
+}
+.p-search .tag b{color:var(--ink-2);font-weight:400}
+.p-search .kbd{font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:var(--ink-3)}
+
+/* 05 收藏 3×3 */
+.p-bm{grid-column:span 7}
+.p-bm .bd{padding:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.bm{
+  display:flex;flex-direction:column;justify-content:space-between;
+  padding:8px 11px 9px;border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);
+  position:relative;transition:background-color 150ms var(--ease),color 150ms var(--ease);
+}
+.bm:nth-child(3n){border-right:0}
+.bm:nth-child(n+7){border-bottom:0}
+.bm .i{font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;color:var(--ink-3)}
+.bm .n{
+  font-family:var(--serif);font-size:clamp(15px,1.65vw,23px);font-weight:500;letter-spacing:-.03em;
+  line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.bm .c{font-family:var(--mono);font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);opacity:.9}
+.bm:hover,.bm.on{background:var(--ink);color:var(--paper)}
+.bm:hover .i,.bm.on .i,.bm:hover .c,.bm.on .c{color:color-mix(in oklab,var(--paper) 60%,transparent)}
+
+/* 06 待办 */
+.p-todo{grid-column:span 5}
+.p-todo .bd{padding:0;overflow:hidden}
+.tl{list-style:none;height:100%;display:flex;flex-direction:column}
+.tl li{
+  flex:0 0 42px;display:grid;grid-template-columns:11px minmax(0,1fr) auto;align-items:center;gap:8px;
+  padding:0 11px;border-bottom:1px solid var(--line-2);font-size:12px;line-height:1.3;
+}
+.tl li:last-child{border-bottom:0}
+.tl li.add{flex:1 1 auto;align-items:flex-start;padding-top:9px}
+.tl li.add .x{font-family:var(--mono);font-size:9px;letter-spacing:.12em;text-transform:uppercase}
+.tl .b{width:10px;height:10px;flex:0 0 auto;border:1px solid var(--ink-2);position:relative}
+.tl li.dn .b::after{content:"";position:absolute;inset:1px;background:var(--ink)}
+.tl li.dn .x{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--line)}
+.tl .m{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--ink-3)}
+.tl .m.h{color:var(--red)}
+
+/* 07 资讯 */
+.p-feed{grid-column:span 12;border-bottom:0}
+.p-feed .bd{padding:0;display:grid;grid-template-columns:repeat(3,1fr)}
+.fl{list-style:none;border-right:1px solid var(--line-2);padding:8px 12px;display:flex;flex-direction:column;gap:9px}
+.fl:last-child{border-right:0}
+.fl li{display:grid;grid-template-columns:16px minmax(0,1fr);gap:7px}
+.fl .i{font-family:var(--mono);font-size:8.5px;color:var(--ink-3);padding-top:2px}
+.fl .h{font-size:11.5px;line-height:1.35;letter-spacing:-.003em}
+.fl .s{font-family:var(--mono);font-size:8px;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-3);margin-top:2px}
+
+/* 页脚 */
+.ft{
+  grid-column:2;grid-row:3;display:flex;align-items:center;justify-content:space-between;
+  padding:0 12px;border-top:1px solid var(--ink);border-right:1px solid var(--line);
+  font-family:var(--mono);font-size:8.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3);
+}
+.ft b{font-weight:400;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="dwg">
+  <div class="dwg__corner"></div>
+  <div class="rx">
+    <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span>
+    <span>07</span><span>08</span><span>09</span><span>10</span><span>11</span><span>12</span>
+  </div>
+  <div class="ry"></div>
+
+  <div class="grid">
+    <!-- 01 钟 -->
+    <section class="p p-clock">
+      <div class="hd"><span><b>01</b> 时钟</span><em>LOCAL · GMT+8</em></div>
+      <div class="bd">
+        <div class="t">
+          <span id="hh">17</span><span class="c">:</span><span id="mm">50</span>
+          <span class="s"><i id="ss">23</i></span>
+        </div>
+        <div class="tm">
+          <span><b>2026.12.01</b> 星期二 · 第 49 周</span>
+          <span>19:00 和周舟过 PanSou 检索质量</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 天气 -->
+    <section class="p p-wx">
+      <div class="hd"><span><b>02</b> 天气</span><em>杭州</em></div>
+      <div class="bd">
+        <div class="wx__top">
+          <div class="wx__n">11<sup>°</sup></div>
+          <div class="wx__c">多云<br />体感 9°</div>
+        </div>
+        <svg class="wx__line" viewBox="0 0 140 38" preserveAspectRatio="none" aria-hidden="true">
+          <polyline points="6,26 28,30 50,22 72,12 94,19 116,31 134,24" />
+          <circle cx="72" cy="12" r="2.2" />
+          <line x1="0" y1="37.5" x2="140" y2="37.5" />
+        </svg>
+        <div class="wx__legend">
+          <span>一</span><span>二</span><span>三</span><span>今</span><span>五</span><span>六</span><span>日</span>
+        </div>
+        <div class="wx__kv"><span>高 <b>14°</b></span><span>低 <b>7°</b></span><span>北风 <b>3</b></span><span>AQI <b>58</b></span></div>
+      </div>
+    </section>
+
+    <!-- 03 日历 -->
+    <section class="p p-cal">
+      <div class="hd"><span><b>03</b> 日历</span><em>2026 / 12</em></div>
+      <div class="bd">
+        <div class="cg">
+          <span class="w">一</span><span class="w">二</span><span class="w">三</span><span class="w">四</span><span class="w">五</span><span class="w">六</span><span class="w">日</span>
+          <span class="o">30</span><span class="td h">1</span><span>2</span><span class="h">3</span><span>4</span><span>5</span><span>6</span>
+          <span>7</span><span>8</span><span>9</span><span class="h">10</span><span>11</span><span>12</span><span>13</span>
+          <span>14</span><span>15</span><span class="h">16</span><span>17</span><span>18</span><span>19</span><span>20</span>
+          <span>21</span><span>22</span><span>23</span><span>24</span><span>25</span><span>26</span><span>27</span>
+          <span>28</span><span>29</span><span>30</span><span>31</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 搜索 -->
+    <section class="p p-search">
+      <div class="bd">
+        <span class="kbd">⌘K</span>
+        <input placeholder="搜点什么，或者直接敲地址" />
+        <span class="tag">引擎 <b>GOOGLE</b></span>
+        <span class="tag">TAB 切</span>
+      </div>
+    </section>
+
+    <!-- 05 收藏 -->
+    <section class="p p-bm">
+      <div class="hd"><span><b>05</b> 收藏</span><em>站点 09 / 12</em></div>
+      <div class="bd">
+        <a class="bm on" href="#"><span class="i">01</span><span class="n">Lilt</span><span class="c">阅读</span></a>
+        <a class="bm" href="#"><span class="i">02</span><span class="n">PanSou</span><span class="c">检索</span></a>
+        <a class="bm" href="#"><span class="i">03</span><span class="n">GeoLab</span><span class="c">工具</span></a>
+        <a class="bm" href="#"><span class="i">04</span><span class="n">GrowthOS</span><span class="c">知识</span></a>
+        <a class="bm" href="#"><span class="i">05</span><span class="n">Knowledge Play</span><span class="c">知识</span></a>
+        <a class="bm" href="#"><span class="i">06</span><span class="n">Codebook</span><span class="c">知识</span></a>
+        <a class="bm" href="#"><span class="i">07</span><span class="n">Factopia</span><span class="c">知识</span></a>
+        <a class="bm" href="#"><span class="i">08</span><span class="n">PixSeek</span><span class="c">检索</span></a>
+        <a class="bm" href="#"><span class="i">09</span><span class="n">ToBE</span><span class="c">工具</span></a>
+      </div>
+    </section>
+
+    <!-- 06 待办 -->
+    <section class="p p-todo">
+      <div class="hd"><span><b>06</b> 今日</span><em>04 / 06</em></div>
+      <div class="bd">
+        <ul class="tl">
+          <li class="dn"><i class="b"></i><span class="x">把失效检测挪到 worker</span><span class="m">09:20</span></li>
+          <li><i class="b"></i><span class="x">Lilt 复习队列补三条单测</span><span class="m h">今天</span></li>
+          <li><i class="b"></i><span class="x">回 V8 那篇的读者邮件</span><span class="m">周四</span></li>
+          <li><i class="b"></i><span class="x">给 Codebook 换掉默认 favicon</span><span class="m">本周</span></li>
+          <li class="dn"><i class="b"></i><span class="x">把 GeoLab 的图层配置 readme 补完</span><span class="m">08:40</span></li>
+          <li><i class="b"></i><span class="x">给 ToBE 排下一次专注时段</span><span class="m">今晚</span></li>
+          <li class="add"><span></span><span class="x" style="color:var(--ink-3)">新待办 · N</span><span></span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 07 资讯 -->
+    <section class="p p-feed">
+      <div class="hd"><span><b>07</b> 资讯</span><em>07:40 抓取 · 24 条未读</em></div>
+      <div class="bd">
+        <ul class="fl">
+          <li><span class="i">01</span><div><p class="h">Show HN: 我把 RSS 阅读器做成了新标签页</p><p class="s">Hacker News</p></div></li>
+          <li><span class="i">02</span><div><p class="h">自建服务的备份策略：3-2-1 之外还差一层</p><p class="s">少数派</p></div></li>
+        </ul>
+        <ul class="fl">
+          <li><span class="i">03</span><div><p class="h">容器查询正在悄悄赢下响应式布局</p><p class="s">CSS-Tricks</p></div></li>
+          <li><span class="i">04</span><div><p class="h">一个人维护七个站点，最后留下哪些工具</p><p class="s">V2EX</p></div></li>
+        </ul>
+        <ul class="fl">
+          <li><span class="i">05</span><div><p class="h">为什么你的 PWA 装到桌面之后像个网页</p><p class="s">36 氪</p></div></li>
+          <li><span class="i">06</span><div><p class="h">2026 年前端构建工具的一场静默换代</p><p class="s">InfoQ</p></div></li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
+  <footer class="ft">
+    <span><b style="letter-spacing:.18em;color:var(--ink)">FINDANYTHING</b> · FIG.01 · 12 栏模数</span>
+    <span><b>1–9</b> 打开 · <b>/</b> 检索 · <b>N</b> 待办 · <b>?</b> 键位</span>
+    <span>本地 · 无账号</span>
+  </footer>
+</div>
+
+<script>
+const p = (n) => String(n).padStart(2, '0')
+function tick(){
+  const d = new Date()
+  document.getElementById('hh').textContent = p(d.getHours())
+  document.getElementById('mm').textContent = p(d.getMinutes())
+  document.getElementById('ss').textContent = p(d.getSeconds())
+}
+tick(); setInterval(tick, 1000)
+</script>
+</body>
+</html>
