@@ -1,0 +1,1374 @@
+/* ————————————————————————————————————————————————
+   FindAnything — 新标签页 · 格栅
+   12 栏模数，四边刻度，七个面板各带编号。
+   颜色全部取自 styles/base.css 的 token，所以明暗两套主题不用各写一遍。
+   ———————————————————————————————————————————————— */
+
+body.surface-newtab {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+.nt {
+  height: 100dvh;
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  grid-template-rows: 30px minmax(0, 1fr) 28px;
+  background: var(--bg);
+
+  /* 尺度阶梯。原来最小一档压到 8px——那是印刷注脚的尺寸，
+     搬到屏幕上、还是 mono 字体，就成了「小气」。
+     整套往上抬一档，最小 10px；可点元素一律不小于 24px。 */
+  --t-2xs: 10.5px;
+  --t-xs: 11px;
+  --t-sm: 12.5px;
+  --t-md: 14px;
+  --t-lg: 15px;
+  --hit: 26px;
+
+  /* 12 栏模数，但不是十二等分：前 8 栏均分剩下的宽度，末尾 4 栏合计 --side-w。
+     --side-w 比 1/3（33.33%）略窄，右栏（今日 + 资讯）收一截，
+     左边时钟 / 搜索 / 收藏就各宽一截。改这一个数就能调右栏宽窄。 */
+  --side-w: 30.5%;
+  --cols: repeat(8, minmax(0, calc((100% - var(--side-w)) / 8)))
+    repeat(4, minmax(0, calc(var(--side-w) / 4)));
+}
+
+/* ——— 四边刻度 ——— */
+.nt__corner {
+  grid-column: 1;
+  grid-row: 1;
+  border-right: var(--rule-w) solid var(--rule);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+
+.nt__ruler {
+  grid-column: 2;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: var(--cols);
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+.nt__ruler span {
+  position: relative;
+  border-left: var(--rule-w) solid var(--rule-soft);
+  display: flex;
+  align-items: flex-end;
+  padding: 0 0 4px 6px;
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+  background-image: repeating-linear-gradient(to right, var(--rule-soft) 0 1px, transparent 1px 8px);
+  background-size: 100% 4px;
+  background-position: bottom left;
+  background-repeat: repeat-x;
+}
+.nt__ruler span:first-child {
+  border-left: 0;
+}
+
+.nt__ry {
+  grid-column: 1;
+  grid-row: 2;
+  background-image: repeating-linear-gradient(to bottom, var(--rule-soft) 0 1px, transparent 1px 9px);
+  border-right: var(--rule-w) solid var(--rule);
+}
+
+/* ——— 主格栅：行高按视口算，1440×900 与 1280×800 都不会溢出 ——— */
+.nt__grid {
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 0;
+  display: grid;
+  /* 四条行高写成变量：右栏要用同一把尺子去「错开」，写死两遍迟早对不上 */
+  --row-1: clamp(208px, 25.5vh, 240px);
+  --row-2: 80px;
+  --row-4: 106px;
+  /* 右栏刻意往下多吃这一截：不与左侧行线齐平，整页才不像一张填满格子的表 */
+  --side-drop: 46px;
+  grid-template-columns: var(--cols);
+  grid-template-rows: var(--row-1) var(--row-2) minmax(0, 1fr) var(--row-4);
+  border-right: var(--rule-w) solid var(--rule);
+}
+
+.p {
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  overflow: hidden;
+  border-right: var(--rule-w) solid var(--rule);
+  border-bottom: var(--rule-w) solid var(--rule);
+  display: flex;
+  flex-direction: column;
+}
+
+.p--clock {
+  grid-column: 1 / 6;
+  grid-row: 1;
+}
+.p--wx {
+  grid-column: 6 / 9;
+  grid-row: 1;
+}
+/*
+ * 右侧自成一列：今日 42%、资讯吃剩下的。
+ * 42% 是故意选的——它不等于左边「时钟行 + 搜索行」的高度，
+ * 于是右边那条分隔线会差开一截，整页不至于像一张被横竖线切满的表格。
+ */
+.nt__side {
+  grid-column: 9 / 13;
+  grid-row: 1 / 5;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: var(--rule-w) solid var(--rule);
+}
+.nt__side .p {
+  border-right: 0;
+}
+.nt__side .p--today {
+  /* 等于「左侧第一行 + 搜索行」再往下让出 46px —— 差这一截才是刻意的 */
+  flex: 0 0 calc(var(--row-1) + var(--row-2) + var(--side-drop));
+  border-bottom: var(--rule-w) solid var(--rule);
+}
+.p--search {
+  grid-column: 1 / 9;
+  grid-row: 2;
+}
+.p--bm {
+  grid-column: 1 / 9;
+  grid-row: 3;
+}
+.nt__side .p--feed {
+  flex: 1 1 auto;
+  border-bottom: 0;
+}
+.p--week {
+  grid-column: 1 / 9;
+  grid-row: 4;
+  border-bottom: 0;
+}
+
+/* ——— 面板页眉 ——— */
+.hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  height: 40px;
+  padding: 0 14px;
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border-bottom: var(--rule-w) solid var(--rule-soft);
+  white-space: nowrap;
+}
+.hd b {
+  font-weight: 500;
+  color: var(--ink-2);
+}
+.hd em {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+}
+.hd .hd__r {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.hd .hd__r em {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hd button.icon {
+  width: var(--hit);
+  height: var(--hit);
+  display: grid;
+  place-items: center;
+  border: var(--rule-w) solid var(--rule);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1;
+  color: var(--ink-2);
+  flex: 0 0 auto;
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+}
+.hd button.icon:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+
+.bd {
+  flex: 1;
+  min-height: 0;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+/* ——— 01 时钟 ——— */
+.p--clock .bd {
+  justify-content: center;
+  padding: 0 clamp(12px, 1.4vw, 20px);
+}
+.t {
+  font-family: var(--serif);
+  font-weight: 500;
+  line-height: 0.78;
+  letter-spacing: -0.045em;
+  font-size: clamp(62px, 7.4vw, 106px);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: baseline;
+  margin-left: -0.05em;
+}
+.t .c {
+  font-size: 0.55em;
+  color: var(--ink-3);
+  margin: 0 0.01em;
+  transform: translateY(-0.04em);
+}
+.t .s {
+  font-size: 0.24em;
+  color: var(--accent);
+  margin-left: 0.12em;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.tm {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 12px;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.07em;
+  color: var(--ink-3);
+  flex-wrap: wrap;
+}
+.tm b {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.tm .dot {
+  color: var(--accent);
+}
+
+/* ——— 02 天气 ———
+   读数块在上、七天温带在下。原来那条折线删了：七个点摊在一根看不见的轴上，
+   只能看出「有起伏」，看不出任何一件具体的事。 */
+.p--wx .bd {
+  padding: 10px 14px 11px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 温度、符号、状态挤成一块靠左，右边整片留白。
+   原来是 space-between，把「少云」顶到最右边，中间空出一条——那才是它看着散的根因。 */
+.wx__now {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.wx__t {
+  font-family: var(--serif);
+  font-size: clamp(33px, 3.2vw, 45px);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  line-height: 0.94;
+  font-variant-numeric: tabular-nums;
+}
+.wx__t sup {
+  font-size: 0.4em;
+  vertical-align: super;
+  letter-spacing: 0;
+  color: var(--ink-2);
+}
+.wx__g {
+  margin-top: 1px;
+  color: var(--ink-2);
+}
+.wx__meta {
+  margin-top: 1px;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.wx__meta b {
+  font-family: var(--serif);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  line-height: 1.25;
+}
+.wx__meta em {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: var(--t-2xs);
+  letter-spacing: 0.06em;
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+
+/* 七天温带：七列等宽，列间一条发丝线——它是一张表，不是一张海报 */
+.wx__week {
+  margin-top: auto;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border-top: var(--rule-w) solid var(--rule);
+}
+.wx__day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 5px;
+  border-left: var(--rule-w) solid var(--rule-soft);
+  font-variant-numeric: tabular-nums;
+}
+.wx__day:first-child {
+  border-left: 0;
+}
+.wx__d {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.08em;
+  line-height: 1.4;
+  color: var(--ink-3);
+}
+.wx__day.now .wx__d {
+  color: var(--accent);
+}
+.wx__bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  width: 100%;
+  height: clamp(26px, 4.1vh, 40px);
+  margin: 3px 0 2px;
+  border-bottom: var(--rule-w) solid var(--rule-soft);
+}
+/* 七根柱子共用一个基线——「哪天热」靠高度比，不靠猜。
+   柱子做窄、做淡，柱顶一道刻线；实心粗柱会让这张小表面板变成条形码。 */
+.wx__bar i {
+  width: clamp(8px, 18%, 15px);
+  background: color-mix(in oklab, var(--ink) 26%, transparent);
+  border-top: 1px solid var(--ink-2);
+}
+.wx__day.now .wx__bar i {
+  background: color-mix(in oklab, var(--accent) 72%, transparent);
+  border-top-color: var(--accent);
+}
+.wx__day b {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+.wx__day em {
+  font-family: var(--mono);
+  font-style: normal;
+  font-size: var(--t-2xs);
+  line-height: 1.3;
+  color: var(--ink-3);
+}
+.wx__day.now b {
+  color: var(--ink);
+}
+/* 风和 AQI 挪到右上，让读数块占满整行——
+   原来它们蜷在表格底下当脚注，上面一大片空、下面挤成一条。 */
+.wx__side {
+  margin-left: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  padding-top: 2px;
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.05em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.wx__side b {
+  color: var(--ink-2);
+  font-weight: 400;
+  margin-left: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.wx__err {
+  margin-top: auto;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  color: var(--ink-3);
+  letter-spacing: 0.04em;
+}
+
+/* ——— 03 今日 ——— */
+.p--today .bd {
+  padding: 0;
+}
+.tdy {
+  padding: 12px 14px 0;
+  flex: 0 0 auto;
+}
+.tdy__d {
+  display: flex;
+  align-items: baseline;
+  gap: 9px;
+}
+.tdy__d .n {
+  font-family: var(--serif);
+  font-size: clamp(26px, 2.5vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.tdy__d .w {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.tl {
+  list-style: none;
+  margin-top: 8px;
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+.tl::-webkit-scrollbar {
+  display: none;
+}
+.tl li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  height: clamp(38px, 4.8vh, 44px);
+  border-top: var(--rule-w) solid var(--rule-soft);
+  font-size: var(--t-md);
+  line-height: 1.3;
+  position: relative;
+}
+.tl .b {
+  width: 13px;
+  height: 13px;
+  border: var(--rule-w) solid var(--ink-2);
+  position: relative;
+  flex: 0 0 auto;
+  transition: border-color 140ms var(--ease);
+}
+.tl li:hover .b {
+  border-color: var(--ink);
+}
+.tl li.dn .b::after {
+  content: '';
+  position: absolute;
+  inset: 1px;
+  background: var(--ink);
+}
+.tl li.dn .x {
+  color: var(--ink-3);
+  text-decoration: line-through;
+  text-decoration-color: var(--rule);
+}
+.tl .x {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: text;
+}
+.tl .m {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.tl .kill {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 22px;
+  height: 22px;
+  display: none;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--ink-3);
+  background: var(--bg);
+}
+.tl li:hover .kill {
+  display: grid;
+}
+.tl li:hover .m {
+  opacity: 0;
+}
+.tl input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: inherit;
+  color: var(--ink);
+  padding: 0;
+}
+
+/* 空态：不留黑洞，留一个有信息的入口。
+   外面那层 wrap 负责吃掉剩余高度并居中——直接把 margin:auto 放在卡片上，
+   会和页脚的 margin-top:auto 抢同一份空白，卡片就被顶到上面去了。 */
+.tl-empty-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px 12px;
+}
+.tl-empty {
+  width: 100%;
+  padding: 20px 16px;
+  text-align: left;
+  border: 1px dashed color-mix(in oklab, var(--ink) 24%, transparent);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 160ms var(--ease);
+}
+.tl-empty:hover {
+  border-color: var(--ink);
+  border-style: solid;
+}
+.tl-empty .t {
+  font-size: var(--t-md);
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+.tl-empty .s {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.03em;
+  color: var(--ink-3);
+}
+.tl-empty .nx {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: var(--rule-w) solid var(--rule-soft);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.tl-empty .nx .k {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.tl-empty .nx .v {
+  font-size: var(--t-sm);
+  color: var(--ink-2);
+  line-height: 1.4;
+}
+
+.tdy__foot {
+  margin-top: auto;
+  padding: 6px 14px 8px;
+  border-top: var(--rule-w) solid var(--rule-soft);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  flex: 0 0 auto;
+}
+.tdy__foot b {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.tdy__foot button {
+  padding: 3px 0;
+}
+.tdy__foot button:hover {
+  color: var(--ink);
+}
+
+/* ——— 04 搜索 ——— */
+.p--search .bd {
+  flex-direction: row;
+  align-items: center;
+  gap: 14px;
+  padding: 0 14px;
+}
+.p--search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-family: var(--serif);
+  font-size: clamp(17px, 1.55vw, 21px);
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+.p--search .tag {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  border: var(--rule-w) solid var(--rule);
+  padding: 5px 11px;
+  white-space: nowrap;
+  transition: color 140ms var(--ease), border-color 140ms var(--ease);
+}
+.p--search .tag:hover {
+  color: var(--ink);
+  border-color: var(--ink);
+}
+.p--search .tag b {
+  color: var(--ink-2);
+  font-weight: 400;
+}
+.p--search .kbd {
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+.p--search .hint {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+
+/* ——— 05 收藏：3×3 或 4×4，翻卷不滚动 ——— */
+.p--bm .bd {
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+}
+.p--bm.is16 .bd {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+}
+
+/* 格线只在内部画：3 格一套、4 格一套，靠 :nth-child 划出右边界和底边界 */
+.p--bm .bd > * {
+  border-right: var(--rule-w) solid var(--rule-soft);
+  border-bottom: var(--rule-w) solid var(--rule-soft);
+}
+.p--bm .bd > *:nth-child(3n) {
+  border-right: 0;
+}
+.p--bm .bd > *:nth-child(n + 7) {
+  border-bottom: 0;
+}
+.p--bm.is16 .bd > *:nth-child(3n) {
+  border-right: var(--rule-w) solid var(--rule-soft);
+}
+.p--bm.is16 .bd > *:nth-child(4n) {
+  border-right: 0;
+}
+.p--bm.is16 .bd > *:nth-child(n + 7) {
+  border-bottom: var(--rule-w) solid var(--rule-soft);
+}
+.p--bm.is16 .bd > *:nth-child(n + 13) {
+  border-bottom: 0;
+}
+.bm {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 12px 14px 13px;
+  position: relative;
+  min-width: 0;
+  transition: background-color 150ms var(--ease), color 150ms var(--ease);
+}
+/* 16 格时每格矮一截，字号和内边距一起收，否则名字会顶到格线上 */
+.p--bm.is16 .bm {
+  padding: 9px 12px 10px;
+}
+.p--bm.is16 .bm .n {
+  font-size: clamp(15px, 1.32vw, 21px);
+}
+.bm .i {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.1em;
+  color: var(--ink-3);
+}
+.bm .n {
+  font-family: var(--serif);
+  font-size: clamp(19px, 2.25vw, 32px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bm .c {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  opacity: 0.9;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.bm__bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 240ms var(--ease);
+}
+.bm:hover,
+.bm:focus-visible {
+  background: var(--ink);
+  color: var(--bg);
+}
+.bm:hover .i,
+.bm:hover .c {
+  color: color-mix(in oklab, var(--bg) 60%, transparent);
+}
+.bm:hover .bm__bar {
+  transform: scaleY(1);
+  background: var(--bg);
+}
+.bm:focus-visible {
+  outline: none;
+}
+
+/* 空格子：不是空地，是「还能放一个」 */
+.bm--slot {
+  display: grid;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 16px;
+  /* 空格子留一个几乎看不见的 +：4×4 空一半的时候，纯白格子像面板塌了一块 */
+  color: color-mix(in oklab, var(--ink) 15%, transparent);
+  transition: color 140ms var(--ease), background-color 140ms var(--ease);
+}
+.bm--slot:hover {
+  color: var(--ink-3);
+  background: var(--rule-soft);
+}
+
+/* 悬停才出现的删除；删了能撤。
+   它只在反白态才露出来，所以配色要跟着反过来，否则黑底黑字等于没有。 */
+.bm__kill {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 22px;
+  height: 22px;
+  display: none;
+  place-items: center;
+  font-family: var(--mono);
+  font-size: 13px;
+  line-height: 1;
+  color: var(--ink-3);
+  background: var(--bg);
+}
+.bm:hover .bm__kill {
+  display: grid;
+}
+.bm__kill:hover {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+/* ——— 06 资讯：一列，从上往下扫 ——— */
+.fd {
+  list-style: none;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  scrollbar-width: none;
+  /* 装不下的条目不硬切：底部渐隐，读作「下面还有」，滚动能看完 */
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 42px), transparent calc(100% - 6px));
+}
+.fd::-webkit-scrollbar {
+  display: none;
+}
+.fd li {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 6px 14px 7px;
+  border-bottom: var(--rule-w) solid var(--rule-soft);
+  transition: background-color 140ms var(--ease);
+}
+.fd li:last-child {
+  border-bottom: 0;
+}
+.fd li:hover {
+  background: var(--rule-soft);
+}
+.fd .fx {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin-bottom: 2px;
+  line-height: 1.25;
+}
+.fd .fx i {
+  font-style: normal;
+  color: var(--accent);
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+.fd .ft {
+  font-size: var(--t-md);
+  line-height: 1.28;
+  letter-spacing: -0.003em;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fd li:hover .ft {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.fd .fstate {
+  padding: 14px;
+  flex: 0 0 auto;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+  line-height: 1.6;
+}
+
+.fd-foot {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: flex-end;
+  padding: 5px 12px 6px;
+  border-top: var(--rule-w) solid var(--rule-soft);
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* 天气页眉里那个就地改城市的输入框 */
+.hd__city {
+  width: 88px;
+  border: 0;
+  border-bottom: var(--rule-w) solid var(--ink);
+  background: none;
+  outline: 0;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  color: var(--ink-2);
+  padding: 0 0 2px;
+  text-align: right;
+}
+
+/* ——— 07 本周 ——— */
+.wk {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  flex: 1;
+  min-height: 0;
+}
+.wk__day {
+  border-right: var(--rule-w) solid var(--rule-soft);
+  padding: 10px 12px 11px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  position: relative;
+  min-width: 0;
+  text-align: left;
+}
+.wk__top {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+.wk__day:last-child {
+  border-right: 0;
+}
+.wk__day .dw {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.wk__day .n {
+  font-family: var(--serif);
+  font-size: clamp(17px, 1.55vw, 21px);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.wk__day .ev {
+  font-size: var(--t-xs);
+  line-height: 1.3;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 1.3em;
+}
+.wk__day.today {
+  background: var(--ink);
+  color: var(--bg);
+}
+.wk__day.today .dw,
+.wk__day.today .ev {
+  color: color-mix(in oklab, var(--bg) 64%, transparent);
+}
+/* 有安排的日子在右上角打一个朱红小方块。
+   跟着日期走会变成「01 .」这种像错字的标点，所以挪到角落里当标记用。 */
+.wk__day.has::after {
+  content: '';
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  width: 3px;
+  height: 3px;
+  background: var(--accent);
+}
+.wk__day.today.has::after {
+  background: var(--bg);
+}
+
+/* ——— 页脚 ——— */
+.nt__bar {
+  grid-column: 2;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 0 14px;
+  border-top: var(--rule-w) solid var(--ink);
+  border-right: var(--rule-w) solid var(--rule);
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.nt__bar b {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+.nt__bar .brand {
+  letter-spacing: 0.18em;
+  color: var(--ink);
+}
+.nt__bar .keys {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nt__bar .keys span {
+  margin-right: 13px;
+}
+.nt__bar .toast {
+  color: var(--ink-2);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none;
+  letter-spacing: 0.06em;
+}
+.nt__bar .toast button {
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  border-bottom: var(--rule-w) solid currentColor;
+}
+.nt__bar .right {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: 0 0 auto;
+}
+.nt__bar .right button,
+.nt__bar .right a {
+  padding: 4px 6px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.nt__bar .right button:hover {
+  color: var(--ink);
+}
+
+/* ——— 键位表 ——— */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: color-mix(in oklab, var(--bg) 82%, transparent);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: center;
+  animation: sheet-in 180ms var(--ease);
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+  }
+}
+.sheet__box {
+  width: min(600px, calc(100vw - 48px));
+  border: var(--rule-w) solid var(--ink);
+  background: var(--bg);
+  padding: 24px 26px 20px;
+}
+.sheet__hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  border-bottom: var(--rule-w) solid var(--ink);
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+}
+.sheet__hd h2 {
+  font-family: var(--serif);
+  font-size: 23px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.sheet__hd span {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.sheet dl {
+  display: grid;
+  grid-template-columns: 124px minmax(0, 1fr);
+  gap: 12px 18px;
+  margin: 0;
+}
+.sheet dt {
+  font-family: var(--mono);
+  font-size: var(--t-sm);
+  letter-spacing: 0.08em;
+  color: var(--ink);
+  text-align: right;
+}
+.sheet dd {
+  margin: 0;
+  font-size: var(--t-md);
+  color: var(--ink-2);
+}
+.sheet__ft {
+  margin-top: 16px;
+  padding-top: 10px;
+  border-top: var(--rule-w) solid var(--rule-soft);
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  display: flex;
+  justify-content: space-between;
+}
+
+/* ——— 窄屏 / 矮屏：格栅让位给内容 ——— */
+@media (max-width: 1040px), (max-height: 620px) {
+  body.surface-newtab {
+    overflow: auto;
+  }
+  .nt {
+    height: auto;
+    min-height: 100dvh;
+    grid-template-rows: 30px auto 28px;
+  }
+  .nt__grid {
+    display: flex;
+    flex-direction: column;
+    border-right: 0;
+  }
+  .p {
+    border-right: 0;
+    flex: 0 0 auto;
+  }
+  .p--clock {
+    height: 190px;
+  }
+  .p--wx {
+    height: 224px;
+  }
+  /* 堆叠时面板整幅宽，七天表被拉成一排孤岛——收一个舒服的宽度，别硬撑满 */
+  .p--wx .bd {
+    max-width: 560px;
+  }
+  .nt__side {
+    display: block;
+    border-right: 0;
+  }
+  .nt__side .p {
+    border-right: 0;
+  }
+  .nt__side .p--today {
+    flex: 0 0 auto;
+    height: 330px;
+  }
+  .nt__side .p--feed {
+    flex: 0 0 auto;
+  }
+  .p--search {
+    height: 72px;
+  }
+  .p--bm {
+    height: 404px;
+  }
+  .p--feed {
+    height: 404px;
+  }
+  .p--week {
+    height: 116px;
+  }
+  .nt__bar {
+    position: sticky;
+    bottom: 0;
+    background: var(--bg);
+  }
+}
+
+/* ——— 浮层：加收藏 / 二次确认 ————————————————————————
+   底色压一层墨（不是模糊的毛玻璃），里面一张纸，边线还是那条发丝线。
+   弹出时只有 140ms 的上浮，不弹跳、不缩放。 */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  /* 固定黑幕，不能跟着 ink 走：暗色主题里 ink 是浅色，拿它当遮罩会把整页洗成灰白 */
+  background: color-mix(in oklab, #000 52%, transparent);
+  animation: modal-fade 140ms var(--ease);
+}
+.modal__box {
+  width: min(520px, 100%);
+  background: var(--bg);
+  border: var(--rule-w) solid var(--ink);
+  box-shadow: 0 30px 70px -40px color-mix(in oklab, var(--ink) 70%, transparent);
+  padding: 22px 24px 18px;
+  animation: modal-rise 160ms var(--ease);
+}
+.modal__box:has(.dlg--confirm) {
+  width: min(440px, 100%);
+}
+@keyframes modal-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modal-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.dlg__hd {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: var(--rule-w) solid var(--ink);
+  padding-bottom: 9px;
+}
+.dlg__hd h2 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.dlg__hd span {
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.dlg__row {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-bottom: var(--rule-w) solid var(--rule-soft);
+}
+.dlg__row .k {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+.dlg__row input {
+  border: 0;
+  outline: 0;
+  background: none;
+  font-size: var(--t-md);
+  color: var(--ink);
+  padding: 3px 0;
+  min-width: 0;
+}
+.dlg__row input::placeholder {
+  color: var(--ink-3);
+}
+.dlg__row--tags {
+  align-items: start;
+  border-bottom: 0;
+}
+.dlg__row--tags .k {
+  padding-top: 6px;
+}
+.dlg__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.chip {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.06em;
+  padding: 6px 11px;
+  border: var(--rule-w) solid var(--rule);
+  color: var(--ink-2);
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+}
+.chip:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.chip.on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.chip--add {
+  color: var(--ink-3);
+  border-style: dashed;
+}
+.chip-input {
+  width: 118px;
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  padding: 6px 9px;
+  border: var(--rule-w) solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  outline: 0;
+}
+
+.dlg__body {
+  padding: 18px 0 6px;
+  font-size: var(--t-md);
+  line-height: 1.6;
+  color: var(--ink-2);
+  overflow-wrap: anywhere;
+}
+
+.dlg__ft {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 18px;
+}
+.dlg__ft .hint {
+  margin-right: auto;
+  font-family: var(--mono);
+  font-size: var(--t-2xs);
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.btn {
+  font-family: var(--mono);
+  font-size: var(--t-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 9px 18px;
+  border: var(--rule-w) solid var(--rule);
+  color: var(--ink-2);
+  transition: background-color 140ms var(--ease), color 140ms var(--ease), border-color 140ms var(--ease);
+}
+.btn:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+.btn--primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+.btn--primary:hover {
+  color: var(--bg);
+  opacity: 0.88;
+}
+.btn--primary:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.btn--danger {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.btn--danger:hover {
+  color: var(--accent-ink);
+  opacity: 0.9;
+}
