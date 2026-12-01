@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>FindAnything — 索引</title>
+<style>
+@font-face{font-family:"Archivo";src:url("../node_modules/@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2") format("woff2-variations");font-weight:100 900;font-stretch:62% 125%;font-display:block}
+@font-face{font-family:"Newsreader";src:url("../node_modules/@fontsource-variable/newsreader/files/newsreader-latin-wght-normal.woff2") format("woff2-variations");font-weight:200 800;font-display:block}
+@font-face{font-family:"GeistMono";src:url("../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2") format("woff2-variations");font-weight:100 900;font-display:block}
+
+:root{
+  --paper: oklch(97% 0.004 92);
+  --ink: oklch(18.5% 0.008 250);
+  --ink-2: oklch(38% 0.008 250);
+  --ink-3: oklch(46% 0.008 250);
+  --red: oklch(58% 0.19 28);
+  --line: rgba(18,20,26,.13);
+  --line-2: rgba(18,20,26,.07);
+  --sans:"Archivo","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;
+  --serif:"Newsreader",Georgia,"Songti SC",serif;
+  --mono:"GeistMono",ui-monospace,"SF Mono",monospace;
+  --h: 262;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;overflow:hidden}
+
+.unit{height:100vh;display:grid;grid-template-columns:214px 1fr}
+
+/* 左栏 */
+.rail{border-right:1px solid var(--line);padding:22px 18px 16px;display:flex;flex-direction:column;min-height:0;position:relative;overflow:hidden}
+.rail .mark{font-weight:800;font-size:13px;letter-spacing:.19em;text-transform:uppercase;line-height:1.5}
+.rail .mark i{font-style:normal;display:block;color:var(--ink-3)}
+.rail .why{font-size:12px;line-height:1.75;color:var(--ink-3);margin-top:12px;max-width:17ch}
+.rail hr{border:0;border-top:1px solid var(--line);margin:20px 0 14px}
+.rail .cap{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-3);margin-bottom:6px}
+.cats{display:flex;flex-direction:column}
+.cats button{background:none;border:0;cursor:pointer;text-align:left;display:flex;align-items:baseline;justify-content:space-between;padding:7px 0;font-family:var(--sans);font-size:13px;color:var(--ink-2);border-bottom:1px solid var(--line-2)}
+.cats button em{font-style:normal;font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--ink-3)}
+.cats button:hover{color:var(--ink)}
+.cats button[data-on="1"]{color:var(--ink);font-weight:600}
+.cats button[data-on="1"] em{color:var(--ink)}
+.rail .foot{padding-top:6px;margin-top:auto}
+.search{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--ink);padding-bottom:5px}
+.search svg{width:12px;height:12px;stroke:var(--ink-2);fill:none;stroke-width:1.7;flex:0 0 auto}
+.search input{background:none;border:0;outline:none;width:100%;font-family:var(--sans);font-size:13px;color:var(--ink)}
+.search input::placeholder{color:var(--ink-3)}
+.crib{margin-top:14px;font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--ink-3);line-height:1.9;text-transform:uppercase}
+.crib b{font-weight:400;color:var(--ink-2)}
+
+/* 字墙 */
+.wall{min-height:0;display:flex;flex-direction:column;position:relative}
+.row{flex:1 1 0;min-height:0;display:grid;grid-template-columns:52px minmax(0,1fr) 322px 204px;align-items:center;gap:22px;
+  padding:0 26px 0 22px;border-bottom:1px solid var(--line);cursor:pointer;position:relative;
+  transition:background .18s ease, color .18s ease}
+.row:last-child{border-bottom:0}
+.row:hover{background:rgba(18,20,26,.035)}
+.row:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+.row .n{font-family:var(--mono);font-size:12px;letter-spacing:.1em;color:var(--ink-3);transition:color .18s}
+.row .nm{font-family:var(--serif);font-size:clamp(30px,4.6vw,68px);font-weight:500;letter-spacing:-.022em;line-height:.92;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:transform .22s cubic-bezier(.2,.8,.2,1), color .18s}
+.row .note{font-size:14px;line-height:1.62;color:var(--ink-2);transition:color .18s}
+.row .meta{text-align:right;font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;line-height:1.9;transition:color .18s}
+.row .meta b{display:block;font-weight:400;color:oklch(46% .1 var(--h))}
+.row .meta span{color:var(--ink-3);letter-spacing:.02em;text-transform:none}
+.row .sq{position:absolute;left:0;top:0;transform:scaleY(0);transform-origin:center;width:4px;height:100%;background:oklch(58% .16 var(--h));transition:transform .22s ease}
+
+.row[data-on="1"]{background:var(--ink);color:var(--paper);border-bottom-color:var(--ink)}
+.row[data-on="1"] .n{color:oklch(80% .11 var(--h))}
+.row[data-on="1"] .nm{transform:translateX(8px)}
+.row[data-on="1"] .note{color:oklch(84% .006 90)}
+.row[data-on="1"] .meta b{color:oklch(82% .13 var(--h))}
+.row[data-on="1"] .meta span{color:oklch(72% .006 90)}
+.row[data-on="1"] .sq{transform:scaleY(1)}
+.row[data-dim="1"]{opacity:.28}
+.row[data-dim="1"] .note{color:var(--ink-3)}
+
+/* 打开提示 */
+.hint{position:absolute;right:26px;bottom:0;display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-3);padding:0}
+
+@media (max-width:1080px){
+  body{overflow:auto}
+  .unit{height:auto;min-height:100vh;grid-template-columns:1fr}
+  .rail{border-right:0;border-bottom:1px solid var(--line);padding:18px}
+  .rail .foot{margin-top:18px}
+  .rail::after{display:none}
+  .row{flex:0 0 auto;min-height:auto;grid-template-columns:34px 1fr;grid-template-rows:auto auto;padding:14px 16px;gap:6px 14px;align-items:start}
+  .row .nm{font-size:clamp(28px,7vw,40px)}
+  .row .note{grid-column:2;font-size:13px}
+  .row .meta{grid-column:2;text-align:left;display:flex;gap:12px}
+  .row .meta b{display:inline}
+  .hint{display:none}
+}
+</style>
+</head>
+<body>
+<div class="unit">
+  <aside class="rail">
+    <div class="mark">Find<i>Anything</i></div>
+    <p class="why">九处自己动手做的地方。读的、搜的、记的、练的。</p>
+    <hr />
+    <div class="cap">分类</div>
+    <div class="cats" id="cats"></div>
+    <div class="foot">
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+        <input id="q" placeholder="检索" autocomplete="off" spellcheck="false" />
+      </label>
+      <div class="crib">
+        <div><b>1–9</b> 选择 · <b>↵</b> 打开</div>
+        <div><b>←→</b> 移动 · <b>/</b> 检索</div>
+      </div>
+    </div>
+  </aside>
+
+  <main class="wall" id="wall"></main>
+</div>
+
+<script>
+const SITES = [
+  {code:'LT',name:'Lilt',cat:'read',hue:262,host:'lilt.walls.workers.dev',url:'https://lilt.walls.workers.dev/',note:'英文原版阅读笔记。随手记下生词、好句和句式，一键查词，读完不会只剩划过的痕迹。',tag:'阅读 · 查词 · 复习'},
+  {code:'PS',name:'PanSou',cat:'search',hue:26,host:'pansou.timdiv.cn',url:'https://pansou.timdiv.cn/',note:'影视与网盘的聚合检索。七十多个源并发嗅探，失效链路当场标红。',tag:'聚合 · 网盘 · 去重'},
+  {code:'GL',name:'GeoLab',cat:'tool',hue:152,host:'geolab.walls.workers.dev',url:'https://geolab.walls.workers.dev/',note:'地理可视化的试验场。坐标、图层、地形，把地图拆开看的地方。',tag:'地图 · 图层 · 试验'},
+  {code:'GO',name:'GrowthOS',cat:'knowledge',hue:96,host:'go.capyfit.lol',url:'https://go.capyfit.lol/',note:'把今天该做什么、复习哪张卡、把学到的讲一遍、一周交个小项目，串成每天跑得完的一条链路。',tag:'学习 · 复习 · 复盘'},
+  {code:'KP',name:'Knowledge Play',cat:'knowledge',hue:246,host:'knowledge-play.pages.dev',url:'https://knowledge-play.pages.dev/',note:'前端底层原理的整理：V8 回收、React 渲染、浏览器渲染管线，一条一条拆开。',tag:'前端 · 原理 · 图谱'},
+  {code:'CB',name:'Codebook',cat:'knowledge',hue:200,host:'codebook8.pages.dev',url:'https://codebook8.pages.dev/',note:'代码与面试要点的速查台。翻到，就会。',tag:'速查 · 面试 · 代码'},
+  {code:'FP',name:'Factopia',cat:'knowledge',hue:340,host:'factopia.pages.dev',url:'https://factopia.pages.dev/',note:'五个领域的趣味问答。关卡一层层解锁，答错的自己进错题本。',tag:'百科 · 问答 · 关卡'},
+  {code:'PX',name:'PixSeek',cat:'search',hue:300,host:'pixseek.icu',url:'https://pixseek.icu/',note:'找图用的入口。想到一个画面，先把图找出来。',tag:'图片 · 素材 · 检索'},
+  {code:'TB',name:'ToBE',cat:'tool',hue:44,host:'tobe.brace.fun',url:'https://tobe.brace.fun/',note:'心理学驱动的专注计时。把注意力切成一段一段，切完再休息。',tag:'专注 · 计时 · 节律'}
+];
+const CATS = [{id:'all',label:'全部',en:'ALL'},{id:'read',label:'阅读',en:'READ'},{id:'search',label:'检索',en:'SEARCH'},{id:'knowledge',label:'知识',en:'KNOWLEDGE'},{id:'tool',label:'工具',en:'TOOLS'}];
+const CATNAME = {read:'阅读 · READING',search:'检索 · SEARCH',knowledge:'知识 · KNOWLEDGE',tool:'工具 · TOOLS'};
+
+let idx = 0, cat = 'all', q = '';
+const wall = document.getElementById('wall');
+
+SITES.forEach((s,i)=>{
+  const r = document.createElement('div');
+  r.className='row'; r.style.setProperty('--h', s.hue); r.tabIndex = 0; r.dataset.i = i;
+  r.innerHTML = `
+    <span class="n">${String(i+1).padStart(2,'0')}</span>
+    <h2 class="nm">${s.name}</h2>
+    <p class="note">${s.note}</p>
+    <div class="meta"><b>${CATNAME[s.cat].split(' · ')[1]}</b><span>${s.host}</span></div>`;
+  r.addEventListener('click', ()=>{ if(idx===i) return openSite(); idx=i; render(); });
+  r.addEventListener('mouseenter', ()=>{ if (visible(i)) { idx=i; render(); } });
+  wall.appendChild(r);
+});
+
+const cats = document.getElementById('cats');
+CATS.forEach(c=>{
+  const n = c.id==='all' ? SITES.length : SITES.filter(s=>s.cat===c.id).length;
+  const b = document.createElement('button');
+  b.dataset.id=c.id;
+  b.innerHTML = `${c.label}<em>${c.en} ${String(n).padStart(2,'0')}</em>`;
+  b.addEventListener('click', ()=>{ cat=c.id; idx=firstVisible(); render(); });
+  cats.appendChild(b);
+});
+
+function matches(i){
+  const s = SITES[i], t = q.trim().toLowerCase();
+  const okCat = cat==='all' || s.cat===cat;
+  const okQ = !t || (s.name+' '+s.note+' '+s.host+' '+s.tag).toLowerCase().includes(t);
+  return okCat && okQ;
+}
+function visible(i){ return matches(i); }
+function firstVisible(){ for(let i=0;i<SITES.length;i++) if(matches(i)) return i; return 0; }
+
+function render(){
+  const s = SITES[idx];
+  document.documentElement.style.setProperty('--h', s.hue);
+  [...wall.children].forEach((r,i)=>{
+    r.dataset.on = i===idx ? '1' : '0';
+    r.dataset.dim = matches(i) ? '0' : '1';
+    r.style.display = matches(i) ? '' : 'none';
+  });
+  [...cats.children].forEach(b=>b.dataset.on = b.dataset.id===cat?'1':'0');
+}
+function openSite(){ window.open(SITES[idx].url, '_blank', 'noopener'); }
+
+document.getElementById('q').addEventListener('input', e=>{ q=e.target.value; if(!matches(idx)) idx=firstVisible(); render(); });
+addEventListener('keydown', e=>{
+  if (e.target.tagName==='INPUT'){
+    if (e.key==='Escape'){ e.target.value=''; q=''; e.target.blur(); render(); }
+    if (e.key==='Enter') openSite();
+    return;
+  }
+  if (e.key==='/'){ e.preventDefault(); document.getElementById('q').focus(); return; }
+  if (/^[1-9]$/.test(e.key)){ const t=+e.key-1; if(matches(t)){ idx=t; render(); } return; }
+  if (e.key==='ArrowDown'||e.key==='ArrowRight'){ e.preventDefault(); step(1); return; }
+  if (e.key==='ArrowUp'||e.key==='ArrowLeft'){ e.preventDefault(); step(-1); return; }
+  if (e.key==='Enter'){ e.preventDefault(); openSite(); }
+});
+function step(d){ let i=idx; for(let k=0;k<9;k++){ i=(i+d+9)%9; if(matches(i)){ idx=i; render(); return; } } }
+render();
+</script>
+</body>
+</html>
