@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>bookmark parser test</title>
+    <style>
+      body { font: 13px/1.6 ui-monospace, monospace; padding: 24px; background: #f6f5f2; color: #1d1d1b; }
+      h1 { font-size: 16px; }
+      .ok { color: #1b6b3a; }
+      .bad { color: #a33; }
+      pre { background: #fff; border: 1px solid #ddd; padding: 10px; overflow: auto; }
+      .vol { margin-bottom: 12px; }
+      .vol b { display: block; }
+    </style>
+  </head>
+  <body>
+    <h1>parseBookmarksHtml — 真实 Netscape 结构</h1>
+    <div id="out">running…</div>
+    <script type="module">
+      import { parseBookmarksHtml } from '/src/newtab/lib/parseBookmarks.js'
+
+      /* 取自 Chrome 导出的真实结构：DT 里的 DL 会被解析器挤成兄弟节点，
+         文件夹只有 H3 没有条目时是空卷，另外混了 javascript: 与重复项 */
+      const html = `<!DOCTYPE NETSCAPE-Bookmark-file-1>
+<META HTTP-EQUIV="Content-Type" CONTENT="text/html; charset=UTF-8">
+<TITLE>Bookmarks</TITLE>
+<H1>Bookmarks</H1>
+<DL><p>
+    <DT><H3 ADD_DATE="1700000000" PERSONAL_TOOLBAR_FOLDER="true">书签栏</H3>
+    <DL><p>
+        <DT><A HREF="https://github.com/" ADD_DATE="1700000001">GitHub</A>
+        <DT><A HREF="https://developer.mozilla.org/zh-CN/" ADD_DATE="1700000002">MDN Web Docs</A>
+        <DT><H3 ADD_DATE="1700000003">前端</H3>
+        <DL><p>
+            <DT><A HREF="https://cn.vuejs.org/" ADD_DATE="1700000004">Vue.js</A>
+            <DT><A HREF="https://vitejs.dev/" ADD_DATE="1700000005">Vite</A>
+            <DT><H3 ADD_DATE="1700000006">空文件夹</H3>
+            <DL><p>
+            </DL><p>
+        </DL><p>
+        <DT><H3 ADD_DATE="1700000007">设计</H3>
+        <DL><p>
+            <DT><A HREF="https://www.figma.com/" ADD_DATE="1700000008">Figma</A>
+            <DT><A HREF="javascript:void(0)" ADD_DATE="1700000009">书签小工具</A>
+            <DT><A HREF="https://github.com/" ADD_DATE="1700000010">GitHub 重复</A>
+        </DL><p>
+    </DL><p>
+    <DT><A HREF="https://sspai.com/" ADD_DATE="1700000011">少数派</A>
+    <DT><A HREF="https://news.ycombinator.com/" ADD_DATE="1700000012"></A>
+</DL><p>`
+
+      const vols = parseBookmarksHtml(html)
+      const flat = vols.flatMap((v) => v.items)
+
+      const checks = [
+        ['卷数 = 4（书签栏 / 前端 / 设计 / 未分类）', vols.length === 4],
+        ['书签栏 2 条', vols.find((v) => v.label === '书签栏')?.items.length === 2],
+        ['前端 2 条', vols.find((v) => v.label === '前端')?.items.length === 2],
+        ['空文件夹被丢掉', !vols.some((v) => v.label === '空文件夹')],
+        ['设计 1 条（javascript: 与重复都剔掉）', vols.find((v) => v.label === '设计')?.items.length === 1],
+        ['未分类 2 条', vols.find((v) => v.label === '未分类')?.items.length === 2],
+        ['无名字的条目回落到域名', flat.some((i) => i.name === 'news.ycombinator.com')],
+        ['总条数 7', flat.length === 7],
+      ]
+
+      const out = document.getElementById('out')
+      out.innerHTML =
+        checks
+          .map(([t, ok]) => `<div class="${ok ? 'ok' : 'bad'}">${ok ? '✓' : '✗'} ${t}</div>`)
+          .join('') +
+        '<pre>' +
+        JSON.stringify(vols, null, 2) +
+        '</pre>'
+    </script>
+  </body>
+</html>
